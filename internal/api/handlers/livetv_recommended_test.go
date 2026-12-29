@@ -179,8 +179,20 @@ func runLiveTvRecommendedRanking(t *testing.T, stores store.Stores) {
 		if got := names(page); !reflect.DeepEqual(got, want) {
 			t.Fatalf("names %q, want %q", got, want)
 		}
-		if page.TotalRecordCount != 200 {
-			t.Fatalf("total %d, want the 200 candidates", page.TotalRecordCount)
+		if page.TotalRecordCount != 207 {
+			t.Fatalf("total %d, want all 207 airing programmes", page.TotalRecordCount)
+		}
+	})
+
+	t.Run("total without startIndex is independent of the candidate limit", func(t *testing.T) {
+		const target = "/LiveTv/Programs/Recommended?isAiring=true&limit=50&enableTotalRecordCount="
+		counted := get(t, target+"true")
+		if len(counted.Items) != 50 || counted.TotalRecordCount != 207 || counted.StartIndex != 0 {
+			t.Fatalf("got %d items, total %d, start %d, want 50, 207, 0", len(counted.Items), counted.TotalRecordCount, counted.StartIndex)
+		}
+		uncounted := get(t, target+"false")
+		if uncounted.TotalRecordCount != 200 || !reflect.DeepEqual(names(uncounted), names(counted)) {
+			t.Fatalf("without a count, want the same page and the 200 candidates, got total %d and names %q", uncounted.TotalRecordCount, names(uncounted))
 		}
 	})
 

@@ -521,7 +521,8 @@ func (h liveTvReadHandler) recommended(w http.ResponseWriter, r *http.Request) {
 		writeLiveTvError(w, err)
 		return
 	}
-	page.TotalRecordCount = len(found.Items)
+	// D-133: the requested total counts all matches before the candidate limit.
+	page.TotalRecordCount = found.TotalRecordCount
 	page.StartIndex = intValue(request.StartIndex)
 	_ = render.JSON(w, r, http.StatusOK, page)
 }
